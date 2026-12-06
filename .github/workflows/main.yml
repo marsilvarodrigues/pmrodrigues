@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - 'main'
+  pull_request:
+    branches:
+      - 'main'
 
 jobs:
   prepare_unit_test:
@@ -11,21 +14,21 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v2
+      uses: actions/checkout@v4
 
     - name: Set up Docker Compose
       run: |
-        sudo docker-compose -f infrastructure/docker-compose.yaml up -d
+        docker compose -f infrastructure/docker-compose.yaml up -d
 
     - name: Set up Java
-      uses: actions/setup-java@v2
+      uses: actions/setup-java@v4
       with:
         distribution: 'temurin'
         java-version: '18'
 
 
     - name: Build with Maven
-      run: mvn clean package -Dmaven.test.failure.ignore=true -q
+      run: mvn -B clean verify
 
     - name: Test Report
       uses: mikepenz/action-junit-report@v4
@@ -38,7 +41,7 @@ jobs:
     - name: Stop Docker Compose
       if: success() || failure()
       run: |
-        sudo docker-compose -f infrastructure/docker-compose.yaml down
+        docker compose -f infrastructure/docker-compose.yaml down
 
     - name: Clean up Docker
       if: success() || failure()
