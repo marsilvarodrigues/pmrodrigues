@@ -53,6 +53,8 @@ services:
       DB_PASSWORD: postgres
       KEYCLOAK_USER: admin
       KEYCLOAK_PASSWORD: admin
+      # The JDK 11 in the legacy image crashes on cgroup v2 hosts (GitHub runners) unless container support is off
+      JAVA_OPTS_APPEND: "-XX:-UseContainerSupport"
     ports:
       - "8080:8080"
       - "8443:8443"
